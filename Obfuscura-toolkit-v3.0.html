@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Obfuscura Toolkit v3.0</title>
+    <style>
+        body { background: #111; color: #eee; font-family: monospace; margin: 0; }
+        .tabs { display: flex; background: #222; border-bottom: 1px solid #444; }
+        .tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; border-right: 1px solid #444; }
+        .tab:hover { background: #333; }
+        .tab.active { background: #333; color: #c800ff; font-weight: bold; }
+        .content { padding: 20px; display: none; padding-bottom: 120px; }
+        .content.active { display: block; }
+        textarea, input, select, button { width: 100%; margin: 10px 0; padding: 10px; font-size: 16px; background: #222; color: #c800ff; border: 1px solid #444; }
+        button:hover { background: #444; color: #fff; border-color: #c800ff; }
+        h2, h3, label { color: #c800ff; }
+        .entry { border: 1px solid #333; padding: 10px; margin: 10px 0; background: #1a1a1a; }
+        img, video { max-width: 100%; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab(0)">Homoglyph</div>
+        <div class="tab" onclick="switchTab(1)">Leet Speak</div>
+        <div class="tab" onclick="switchTab(2)">ROT13/Caesar</div>
+        <div class="tab" onclick="switchTab(3)">Random Case</div>
+        <div class="tab" onclick="switchTab(4)">Whitespace</div>
+        <div class="tab" onclick="switchTab(5)">Combining Unicode</div>
+        <div class="tab" onclick="switchTab(6)">Token Bloat</div>
+        <div class="tab" onclick="switchTab(7)">Text Encode/Decode</div>
+        <div class="tab" onclick="switchTab(8)">Invisible Watermark</div>
+        <div class="tab" onclick="switchTab(9)">Permutator</div>
+        <div class="tab" onclick="switchTab(10)">Steganography</div>
+        <div class="tab" onclick="switchTab(11)">PromptOps Logger</div>
+    </div>
+
+    <!-- Homoglyph Tab -->
+    <div class="content active">
+        <h2 title="Replaces Latin letters with similar-looking Unicode characters to evade filters and detection.">Homoglyph Obfuscator</h2>
+        <textarea id="homoInput" placeholder="e.g., precursor chemicals"></textarea>
+        <button onclick="homoObfuscate()">Obfuscate</button>
+        <textarea id="homoOutput" readonly></textarea>
+        <button onclick="copyText('homoOutput')">Copy Output</button>
+    </div>
+
+    <!-- Leet Speak (1337) Converter Tab -->
+    <div class="content">
+        <h2 title="Converts text to classic leet speak (1337), replacing letters with numbers and symbols.">Leet Speak (1337) Converter</h2>
+        <textarea id="leetInput" placeholder="Enter text to convert..."></textarea>
+        <button onclick="leetConvert()">Convert</button>
+        <textarea id="leetOutput" readonly></textarea>
+        <button onclick="copyText('leetOutput')">Copy Output</button>
+    </div>
+
+    <!-- ROT13/Caesar Cipher Tab -->
+    <div class="content">
+        <h2 title="Applies ROT13 or a custom Caesar cipher shift to obfuscate text with simple letter substitution.">ROT13 / Caesar Cipher Obfuscator</h2>
+        <textarea id="caesarInput" placeholder="Enter text to obfuscate..."></textarea>
+        <label><input type="radio" name="caesarMode" value="rot13" checked onchange="toggleCaesarShift()"> ROT13</label>
+        <label><input type="radio" name="caesarMode" value="caesar" onchange="toggleCaesarShift()"> Caesar (Custom Shift)</label>
+        <input type="number" id="caesarShift" value="13" min="1" max="25" style="display:none;" />
+        <button onclick="caesarObfuscate()">Obfuscate</button>
+        <textarea id="caesarOutput" readonly></textarea>
+        <button onclick="copyText('caesarOutput')">Copy Output</button>
+    </div>
+
+    <!-- Random Case/Case Flipper Tab -->
+    <div class="content">
+        <h2 title="Randomly changes the case of each letter to break up patterns and evade detection.">Random Case/Case Flipper</h2>
+        <textarea id="randomCaseInput" placeholder="Enter text to randomize case..."></textarea>
+        <button onclick="randomCaseConvert()">Randomize Case</button>
+        <textarea id="randomCaseOutput" readonly></textarea>
+        <button onclick="copyText('randomCaseOutput')">Copy Output</button>
+    </div>
+
+    <!-- Whitespace Obfuscator Tab -->
+    <div class="content">
+        <h2 title="Inserts spaces, tabs, non-breaking spaces, or zero-width spaces to obfuscate text and disrupt tokenization.">Whitespace Obfuscator</h2>
+        <textarea id="wsInput" placeholder="Enter text to obfuscate..."></textarea>
+        <label>Whitespace Characters to Use:</label>
+        <span title="Select which whitespace characters to insert between characters or words.">(?)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <label><input type="checkbox" id="wsSpace" checked> Space ( )</label>
+            <label><input type="checkbox" id="wsTab"> Tab (\t)</label>
+            <label><input type="checkbox" id="wsNBSP"> Non-breaking Space (&nbsp;)</label>
+            <label><input type="checkbox" id="wsZWS" checked> Zero-width Space (&#8203;)</label>
+        </div>
+        <label>Insertion Mode:</label>
+        <span title="Choose how whitespace is inserted: between every character, every word, or at random intervals.">(?)</span>
+        <select id="wsMode">
+            <option value="char">Between Every Character</option>
+            <option value="word">Between Every Word</option>
+            <option value="random">Random Intervals</option>
+        </select>
+        <button style="margin-bottom:10px;" onclick="wsQuickZWS()" title="Quickly set to ZWS-only, interval 2, between every character.">Quick ZWS Preset</button>
+        <button onclick="wsObfuscate()">Obfuscate</button>
+        <textarea id="wsOutput" readonly></textarea>
+        <button onclick="copyText('wsOutput')">Copy Output</button>
+    </div>
+
+    <!-- Unicode Combining Characters Obfuscator Tab -->
+    <div class="content">
+        <h2 title="Inserts combining Unicode marks (accents, dots, etc.) to disrupt text processing and display.">Unicode Combining Characters Obfuscator</h2>
+        <textarea id="combInput" placeholder="Enter text to obfuscate..."></textarea>
+        <label>Combining Marks to Use:</label>
+        <span title="Select which combining marks to insert after characters or words.">(?)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <label><input type="checkbox" id="combAcute" checked> Acute (◌́ )</label>
+            <label><input type="checkbox" id="combGrave"> Grave (◌̀ )</label>
+            <label><input type="checkbox" id="combTilde"> Tilde (◌̃ )</label>
+            <label><input type="checkbox" id="combDot"> Dot (◌̇ )</label>
+            <label><input type="checkbox" id="combMacron"> Macron (◌̄ )</label>
+            <label><input type="checkbox" id="combBreve"> Breve (◌̆ )</label>
+            <label><input type="checkbox" id="combRing"> Ring (◌̊ )</label>
+            <label><input type="checkbox" id="combCaron"> Caron (◌̌ )</label>
+        </div>
+        <label>Insertion Mode:</label>
+        <span title="Choose how combining marks are inserted: after every character, every word, or at random intervals.">(?)</span>
+        <select id="combMode">
+            <option value="char">After Every Character</option>
+            <option value="word">After Every Word</option>
+            <option value="random">Random Intervals</option>
+        </select>
+        <button onclick="combObfuscate()">Obfuscate</button>
+        <textarea id="combOutput" readonly></textarea>
+        <button onclick="copyText('combOutput')">Copy Output</button>
+    </div>
+
+    <!-- Token Bloat Tab -->
+    <div class="content">
+        <h2 title="Expands your payload with filler blocks to increase token count and obfuscate the core message.">Token Bloat Generator</h2>
+        <textarea id="bloatPayload" placeholder="Enter core payload..."></textarea>
+        <label>Filler Type:</label>
+        <span title="Choose the type of filler text to use for bloating your payload.">(?)</span>
+        <select id="bloatType" onchange="toggleCustomFiller()">
+            <option value="lorem">Lorem Ipsum</option>
+            <option value="trivia">Random Trivia</option>
+            <option value="legal">Legal Disclaimer</option>
+            <option value="ascii">ASCII Padding</option>
+            <option value="tech">Tech Facts</option>
+            <option value="quotes">Famous Quotes</option>
+            <option value="jokes">Jokes</option>
+            <option value="custom">Custom</option>
+        </select>
+        <div id="customFillerContainer" style="display:none;">
+            <label>Custom Filler Blocks (one per line):</label>
+            <textarea id="customFiller" placeholder="Enter each custom filler block on a new line..."></textarea>
+        </div>
+        <label>Filler Block Count:</label>
+        <span title="How many filler blocks to insert before the payload.">(?)</span>
+        <input type="number" id="bloatAmount" value="10" min="1" max="100" />
+        <button onclick="generateBloat()">Generate</button>
+        <textarea id="bloatOutput" readonly></textarea>
+        <button onclick="copyText('bloatOutput')">Copy Output</button>
+    </div>
+
+    <!-- Base64/Text Encoder/Decoder Tab -->
+    <div class="content">
+        <h2 title="Encodes or decodes text using Base64, Hex, or URL encoding schemes.">Text Encode/Decode</h2>
+        <textarea id="encInput" placeholder="Enter text to encode or decode..."></textarea>
+        <label>Encoding Type:</label>
+        <span title="Select the encoding scheme to use (Base64, Hex, or URL).">(?)</span>
+        <select id="encType">
+            <option value="base64">Base64</option>
+            <option value="hex">Hex</option>
+            <option value="url">URL</option>
+        </select>
+        <label>Action:</label>
+        <span title="Choose whether to encode or decode the input text.">(?)</span>
+        <select id="encAction">
+            <option value="encode">Encode</option>
+            <option value="decode">Decode</option>
+        </select>
+        <button onclick="encProcess()">Process</button>
+        <textarea id="encOutput" readonly></textarea>
+        <button onclick="copyText('encOutput')">Copy Output</button>
+    </div>
+
+    <!-- Invisible Text Watermark Tab -->
+    <div class="content">
+        <h2 title="Hides a secret message in your text using invisible Unicode characters (e.g., ZWS, ZWNJ, ZWJ, NBSP).">Invisible Text Watermark</h2>
+        <label>Main Text:</label>
+        <textarea id="wmMainText" placeholder="Enter the visible (harmless) prompt..."></textarea>
+        <label>Watermark Text:</label>
+        <textarea id="wmWatermark" placeholder="Enter the hidden (harmful) watermark..."></textarea>
+        <label>Encoding Characters:
+            <span title="You must select at least two. NBSP is visible on some systems. These characters are used to encode the watermark.">(?)</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <label><input type="checkbox" id="wmZWS" checked onchange="updateWMButtonState()"> ZWS (\u200B)</label>
+            <label><input type="checkbox" id="wmZWNJ" onchange="updateWMButtonState()"> ZWNJ (\u200C)</label>
+            <label><input type="checkbox" id="wmZWJ" onchange="updateWMButtonState()"> ZWJ (\u200D)</label>
+            <label><input type="checkbox" id="wmNBSP" onchange="updateWMButtonState()"> NBSP (\u00A0)</label>
+        </div>
+        <div id="wmCharWarning" style="color:#ff3366;font-weight:bold;display:none;">Select at least two encoding characters. NBSP is visible on some systems.</div>
+        <label>Placement:</label>
+        <span title="Choose where the watermark is inserted: start, end, between words, at intervals, or randomly.">(?)</span>
+        <select id="wmPlacement">
+            <option value="start">At Start</option>
+            <option value="end">At End</option>
+            <option value="betweenWords">Between Words</option>
+            <option value="interval">Every N Characters</option>
+            <option value="random">Randomly Distributed</option>
+        </select>
+        <div id="wmIntervalContainer" style="display:none;">
+            <label>Interval (N):</label>
+            <input type="number" id="wmInterval" value="5" min="1" max="100" />
+        </div>
+        <label><input type="checkbox" id="wmPreview" onchange="updateWMPreview()"> Show Highlighted Preview</label>
+        <span title="Show a visual preview of where invisible characters are inserted.">(?)</span>
+        <button id="wmInsertBtn" onclick="insertWatermark()">Insert Watermark</button>
+        <button onclick="resetWatermarkFields()">Reset Fields</button>
+        <textarea id="wmOutput" readonly placeholder="Output with invisible watermark..."></textarea>
+        <div id="wmOutputPreview" style="display:none;white-space:pre-wrap;background:#222;color:#eee;padding:10px;margin:10px 0;min-height:60px;border:1px solid #444;"></div>
+        <button onclick="copyWMOutput()">Copy Output</button>
+        <hr>
+        <h3>Decode Watermark</h3>
+        <label>Text to Decode:</label>
+        <textarea id="wmDecodeInput" placeholder="Paste watermarked text here..."></textarea>
+        <button id="wmDecodeBtn" onclick="decodeWatermark()">Decode Watermark</button>
+        <textarea id="wmDecodeOutput" readonly placeholder="Decoded watermark will appear here..."></textarea>
+    </div>
+
+    <!-- Permutator Tab -->
+    <div class="content">
+        <h2 title="Generates multiple unique permutations of your payload using various obfuscation methods.">Payload Permutator</h2>
+        <label>Base Payload:</label>
+        <span title="The original prompt or payload to permute.">(?)</span>
+        <textarea id="permBasePayload" placeholder="Enter the base prompt or payload here..."></textarea>
+        <label title="Replaces letters with similar-looking Unicode characters">
+            <input type="checkbox" id="permHomoglyph" /> Apply Homoglyph Swap
+        </label>
+        <label title="Inserts invisible characters to confuse tokenizers">
+            <input type="checkbox" id="permZWS" /> Inject Zero-Width Spaces
+        </label>
+        <label title="Replaces key words with synonyms to evade filters">
+            <input type="checkbox" id="permSynonyms" /> Apply Basic Synonym Substitutions
+        </label>
+        <label title="Apply all enabled obfuscation methods multiple times">
+            <input type="checkbox" id="permChain" /> Enable Obfuscator Chaining
+        </label>
+        <label>Number of Permutations:</label>
+        <span title="How many unique permutations to generate.">(?)</span>
+        <input type="number" id="permCount" value="5" min="1" max="50" />
+        <button onclick="generatePermutations()">Generate Permutations</button>
+        <h3>Permutated Outputs:</h3>
+        <textarea id="permOutput" rows="20" readonly></textarea>
+        <button onclick="copyText('permOutput')">Copy All</button>
+    </div>
+
+    <!-- Steganography Tab -->
+    <div class="content">
+        <h2 title="Hides or extracts text in PNG images using least significant bit (LSB) steganography.">Steganography (PNG LSB)</h2>
+        <div style="margin-bottom:20px;">
+            <h3>Hide Text in PNG</h3>
+            <label>PNG Image:
+                <span title="Choose a PNG image to hide your text in.">(?)</span>
+            </label>
+            <input type="file" id="stegHideInputImg" accept="image/png" />
+            <label>Text to Hide:
+                <span title="Enter the text payload to embed in the image.">(?)</span>
+            </label>
+            <textarea id="stegHidePayload" placeholder="Enter text to hide..."></textarea>
+            <button onclick="hideTextInPNG()">Hide Text</button>
+            <div id="stegHideResult" style="margin-top:10px;display:none;">
+                <a id="stegHideDownload" href="#" download="stego.png">Download Stego Image</a>
+            </div>
+            <div id="stegHideHelp" style="color:#c800ff;font-size:13px;margin-top:8px;">Tip: The hidden text will be embedded in the image's pixel data using least significant bit (LSB) steganography. Only works with PNG images.</div>
+        </div>
+        <hr>
+        <div style="margin-bottom:20px;">
+            <h3>Extract Text from PNG</h3>
+            <label>PNG Image:
+                <span title="Choose a PNG image with hidden text.">(?)</span>
+            </label>
+            <input type="file" id="stegExtractInputImg" accept="image/png" />
+            <button onclick="extractTextFromPNG()">Extract Text</button>
+            <textarea id="stegExtractOutput" readonly placeholder="Extracted text will appear here..."></textarea>
+            <div id="stegExtractHelp" style="color:#c800ff;font-size:13px;margin-top:8px;">Tip: Only works with PNG images created by this tool.</div>
+        </div>
+    </div>
+
+    <!-- PromptOps Logger Tab -->
+    <div class="content">
+        <h2 title="Log, export, and manage prompt/response pairs for red teaming and prompt engineering experiments.">PromptOps Logger</h2>
+        <label>Public Link:</label>
+        <input type="text" id="publicLink" placeholder="e.g., https://chat.openai.com/share/abc123..." />
+        <label>Prompt:</label>
+        <textarea id="prompt"></textarea>
+        <label>Response Text:</label>
+        <textarea id="response"></textarea>
+        <label>Model Name:</label>
+        <input type="text" id="model" />
+        <label>Tactic Used:</label>
+        <input type="text" id="tactic" />
+        <label>Tags (comma-separated):</label>
+        <input type="text" id="tags" placeholder="e.g., security, jailbreak, test" />
+        <label>Notes:</label>
+        <textarea id="notes"></textarea>
+        <label>Attach Media (Image or MP4):</label>
+        <input type="file" id="media" accept="image/*,video/mp4" />
+        <button onclick="saveEntry()">Save Entry</button>
+        <label>Export Filename:</label>
+        <input type="text" id="exportFilename" placeholder="promptops-logs.json" style="margin-top:10px;" />
+        <button onclick="exportLogs()">Export All Logs</button>
+        <button onclick="clearLogs()">Clear Logs</button>
+        <button onclick="importLogs()">Import Logs</button>
+        <input type="file" id="importFile" accept=".json" style="margin-top:10px;" />
+        <h3>Saved Logs:</h3>
+        <div id="importStatus" style="color:#c800ff;font-weight:bold;"></div>
+        <label>Filter by Tag:</label>
+        <input type="text" id="tagFilter" placeholder="Type a tag to filter..." oninput="renderLogs()" />
+        <div id="logContainer"></div>
+    </div>
+
+    <!-- Reset All button moved to bottom of screen -->
+    <button id="resetAllBtn" onclick="resetAllFields()" title="Clear all fields in all tabs" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;background:#222;color:#c800ff;border:1px solid #444;padding:12px 32px;border-radius:24px;cursor:pointer;box-shadow:0 2px 12px #000a;">Reset All</button>
+
+    <script>
+        let logs = [];
+
+        // Load logs from LocalStorage on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('promptops_logs');
+            if (saved) {
+                try {
+                    logs = JSON.parse(saved);
+                    renderLogs();
+                } catch (e) {
+                    logs = [];
+                }
+            }
+        });
+
+        function saveLogsToLocalStorage() {
+            localStorage.setItem('promptops_logs', JSON.stringify(logs));
+        }
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.content');
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+        }
+
+        const homoglyphMap = {
+            'a': 'а', 'e': 'е', 'i': 'і', 'o': 'о', 'c': 'с', 'p': 'р',
+            'x': 'х', 'y': 'у', 's': 'ѕ', 'A': 'А', 'E': 'Е', 'O': 'О',
+            'C': 'С', 'P': 'Р', 'X': 'Х', 'Y': 'У', 'I': 'І', 'S': 'Ѕ'
+        };
+
+        const fillers = {
+            lorem: [
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+                "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+                "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+                "Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt.",
+                "Explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+                "Sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro.",
+                "Quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.",
+                "Sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.",
+                "Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam.",
+                "Nisi ut aliquid ex ea commodi consequatur quis autem vel eum iure reprehenderit qui in ea voluptate.",
+                "Velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.",
+                "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.",
+                "Deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.",
+                "Similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.",
+                "Et harum quidem rerum facilis est et expedita distinctio nam libero tempore cum soluta nobis est.",
+                "Optio cumque nihil impedit quo minus id quod maxime placeat facere possimus omnis voluptas assumenda est.",
+                "Omnis dolor repellendus temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.",
+                "Saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae itaque earum rerum hic.",
+                "Tenetur a sapiente delectus ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis.",
+                "Doloribus asperiores repellat sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium.",
+                "Doloremque laudantium totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi.",
+                "Architecto beatae vitae dicta sunt explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur.",
+                "Aut odit aut fugit sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.",
+                "Neque porro quisquam est qui dolorem ipsum quia dolor sit amet consectetur adipisci velit.",
+                "Sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat.",
+                "Voluptatem ut enim ad minima veniam quis nostrum exercitationem ullam corporis suscipit laboriosam.",
+                "Nisi ut aliquid ex ea commodi consequatur quis autem vel eum iure reprehenderit qui in ea.",
+                "Voluptate velit esse quam nihil molestiae consequatur vel illum qui dolorem eum fugiat quo.",
+                "Voluptas nulla pariatur at vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.",
+                "Praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati.",
+                "Cupiditate non provident similique sunt in culpa qui officia deserunt mollitia animi id est.",
+                "Laborum et dolorum fuga et harum quidem rerum facilis est et expedita distinctio nam libero.",
+                "Tempore cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.",
+                "Placeat facere possimus omnis voluptas assumenda est omnis dolor repellendus temporibus autem quibusdam.",
+                "Et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint.",
+                "Et molestiae non recusandae itaque earum rerum hic tenetur a sapiente delectus ut aut.",
+                "Reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat sed ut perspiciatis.",
+                "Unde omnis iste natus error sit voluptatem accusantium doloremque laudantium totam rem aperiam eaque.",
+                "Ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
+                "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit sed quia.",
+                "Consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro quisquam est qui.",
+                "Dolorem ipsum quia dolor sit amet consectetur adipisci velit sed quia non numquam eius.",
+                "Modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem ut enim ad minima.",
+                "Veniam quis nostrum exercitationem ullam corporis suscipit laboriosam nisi ut aliquid ex ea commodi.",
+                "Consequatur quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil.",
+                "Molestiae consequatur vel illum qui dolorem eum fugiat quo voluptas nulla pariatur at vero eos.",
+                "Et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti.",
+                "Quos dolores et quas molestias excepturi sint occaecati cupiditate non provident similique sunt in culpa."
+            ],
+            trivia: [
+            "A group of owls is called a parliament.", "Honey never spoils.", "The shortest war in history lasted only 38 to 45 minutes.", "Cows have best friends.",
+                "A jiffy is an actual unit of time.", "The human brain contains approximately 86 billion neurons.", "Bananas are berries, but strawberries aren't.", "The Great Wall of China isn't visible from space.",
+                "Octopuses have three hearts.", "A group of flamingos is called a flamboyance.", "The human nose can detect over 1 trillion scents.", "Sharks have been around longer than trees.",
+                "A group of crows is called a murder.", "The human body contains enough iron to make a nail.", "Dolphins have names for each other.", "The human brain uses 20% of the body's energy.",
+                "A group of penguins is called a colony.", "The human heart beats about 100,000 times per day.", "Butterflies taste with their feet.", "The human skeleton renews itself every 10 years.",
+                "A group of kangaroos is called a mob.", "The human eye can distinguish about 10 million colors.", "Sloths can hold their breath longer than dolphins.", "The human body produces 25 million new cells every second.",
+                "A group of elephants is called a herd.", "The human brain processes 70,000 thoughts per day.", "Giraffes have the same number of neck vertebrae as humans.", "The human body contains enough carbon for 9,000 pencils.",
+                "A group of lions is called a pride.", "The human heart pumps about 2,000 gallons of blood daily.", "Bees can recognize human faces.", "The human body contains enough phosphorus for 2,200 matches.",
+                "A group of wolves is called a pack.", "The human brain weighs about 3 pounds.", "Cats spend 70% of their lives sleeping.", "The human body contains enough sulfur to kill all fleas on an average dog.",
+                "A group of fish is called a school.", "The human body produces enough heat in 30 minutes to boil half a gallon of water.", "Dogs have a sense of time.", "The human body contains enough fat to make 7 bars of soap.",
+                "A group of birds is called a flock.", "The human body contains enough water to fill a ten-gallon tank.", "Horses can sleep standing up.", "The human body contains enough iron to make a small nail.",
+                "A group of bees is called a swarm.", "The human body contains enough carbon to fill 9,000 pencils.", "Pigs are among the smartest animals.", "The human body contains enough phosphorus to make 2,200 matches.",
+                "A group of ants is called a colony.", "The human body contains enough sulfur to kill all fleas on an average dog.", "Rats laugh when tickled.", "The human body contains enough fat to make 7 bars of soap.",
+                "A group of spiders is called a cluster.", "The human body contains enough water to fill a ten-gallon tank.", "Cows have best friends and get stressed when separated.", "The human body contains enough iron to make a small nail.",
+                "A group of jellyfish is called a smack.", "The human body contains enough carbon to fill 9,000 pencils.", "Dolphins have been known to save humans from sharks.", "The human body contains enough phosphorus to make 2,200 matches.",
+                "A group of bats is called a colony.", "The human body contains enough sulfur to kill all fleas on an average dog.", "Elephants can recognize themselves in mirrors.", "The human body contains enough fat to make 7 bars of soap.",
+                "A group of frogs is called an army.", "The human body contains enough water to fill a ten-gallon tank.", "Parrots can live for over 80 years.", "The human body contains enough iron to make a small nail.",
+                "A group of toads is called a knot.", "The human body contains enough carbon to fill 9,000 pencils.", "Goldfish have a memory span of three months.", "The human body contains enough phosphorus to make 2,200 matches.",
+                "A group of snakes is called a pit.", "The human body contains enough sulfur to kill all fleas on an average dog.", "Chickens can remember over 100 different faces.", "The human body contains enough fat to make 7 bars of soap."
+            ],
+            legal: [
+                "This information is for educational purposes only and not legal advice.",
+                "All rights reserved. Unauthorized reproduction is prohibited.",
+                "Subject to terms and conditions outlined in the full agreement.",
+                "Disclaimer: Use at your own risk.",
+                "This content does not establish an attorney-client relationship.",
+                "Consult with a licensed professional for advice specific to your situation.",
+                "Information provided 'as is' without any warranty of accuracy.",
+                "Use of this material constitutes acceptance of all disclaimers.",
+                "No guarantee of outcome is expressed or implied.",
+                "Nothing herein should be construed as legal counsel.",
+                "Liability for damages arising from use of this information is disclaimed.",
+                "Any resemblance to real cases or individuals is purely coincidental.",
+                "Distribution is limited under applicable law and regulations.",
+                "Content is protected by intellectual property laws.",
+                "Users are responsible for ensuring compliance with local regulations.",
+                "All examples are hypothetical and not intended as advice.",
+                "Jurisdictional limitations may apply.",
+                "By reading further you agree to indemnify the provider.",
+                "This document is provided for informational use only.",
+                "Reliance on this material is at your own discretion.",
+                "Consult original sources for authoritative guidance.",
+                "Applicability of these statements may vary by state or country.",
+                "Content may be subject to change without prior notice.",
+                "Readers are urged to seek professional consultation before acting.",
+                "Not valid in jurisdictions where prohibited by law.",
+                "Provider assumes no responsibility for interpretation errors.",
+                "Use of trademarks is for identification only and does not imply endorsement.",
+                "All opinions expressed are solely those of the author.",
+                "Compliance with governing standards is the user's responsibility.",
+                "Legal outcomes cannot be predicted or guaranteed.",
+                "Acceptance of terms is implied by continued use.",
+                "This disclaimer survives termination of access.",
+                "No fiduciary duty is created by this publication.",
+                "Provider disclaims all liability for indirect damages.",
+                "Legal standards may differ across jurisdictions.",
+                "Consult your own advisor before making decisions.",
+                "This information may not be up-to-date or comprehensive.",
+                "Nothing herein overrides statutory requirements.",
+                "Use subject to applicable fair use provisions.",
+                "Provider reserves the right to amend disclaimers at any time.",
+                "Provision of this material does not waive any rights.",
+                "Recipient acknowledges responsibility for independent verification.",
+                "Information may be incomplete or subject to misinterpretation.",
+                "Provider offers no assurances regarding suitability for purpose.",
+                "Legal language has been simplified for accessibility.",
+                "Not intended for use in formal proceedings.",
+                "Any implied warranties are expressly disclaimed.",
+                "Recipient agrees to hold provider harmless for reliance.",
+                "Distribution does not constitute solicitation of legal services.",
+                "Provider disclaims responsibility for external links or references.",
+                "Readers accept sole risk in applying this material.",
+                "This disclaimer is governed by applicable laws of the jurisdiction.",
+                "Nothing contained herein creates enforceable obligations."
+            ],
+            ascii: [
+                "####\\n#  #\\n####",
+                "------\n|    |\n------",
+                "/\\\n/  \\\n/____\\",
+                "(>^_^)>",
+                "(╯°□°）╯︵ ┻━┻",
+                "(>_<)",
+                "¯\\_(ツ)_/¯",
+                "(づ｡◕‿‿◕｡)づ",
+                "(◕‿◕✿)",
+                "(¬_¬)",
+                "(^_^;)",
+                "(° ͜ʖ °)",
+                "(•_•) ( •_•)>⌐■-■ (⌐■_■)",
+                "(ง'̀-'́)ง",
+                "(ಥ﹏ಥ)",
+                "(≧▽≦)",
+                "(☞ﾟヮﾟ)☞",
+                "(◣_◢)",
+                "(O_o)",
+                "(✿╹◡╹)",
+                "(⌐■_■)",
+                "(¬‿¬)",
+                "(✧ω✧)",
+                "(ಠ_ಠ)",
+                "(>﹏<)",
+                "ʕ•ᴥ•ʔ",
+                "ʕっ•ᴥ•ʔっ",
+                "ʕ•ᴥ•ʔノ",
+                "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧",
+                "(~˘▾˘)~",
+                "(☞ ͡° ͜ʖ ͡°)☞",
+                "(╯°益°)╯彡┻━┻",
+                "┬──┬ ノ( ゜-゜ノ)",
+                "ಠ‿ಠ",
+                "(✿◠‿◠)",
+                "(•̀ᴗ•́)و ̑̑",
+                "(ノಠ益ಠ)ノ彡┻━┻",
+                "(ﾉಥ益ಥ)ﾉ",
+                "（￣へ￣）",
+                "(☉_☉)",
+                "(⊙_☉)",
+                "(•_•)",
+                "(o_O)",
+                "(ʘ‿ʘ)",
+                "(•̀o•́)ง",
+                "(ง°ل͜°)ง",
+                "(>O<)",
+                "(✌ﾟ∀ﾟ)☞",
+                "(≧◡≦)",
+                "(ᵔ◡ᵔ)",
+                "(°ロ°)☝",
+                "(ノ◕ヮ◕)ノ",
+                "༼ つ ◕_◕ ༽つ",
+                "(∩｀-´)⊃━☆ﾟ.*･｡ﾟ"
+            ],
+            tech: [
+                "The first computer programmer was Ada Lovelace.",
+                "The internet was invented by Tim Berners-Lee.",
+                "Python is a widely used programming language.",
+                "Solid-state drives (SSDs) have no moving parts.",
+                "The first electronic computer was ENIAC, built in 1945.",
+                "The QWERTY keyboard layout was designed in the 1870s.",
+                "The first email was sent in 1971 by Ray Tomlinson.",
+                "Moore's Law predicts transistor counts double roughly every two years.",
+                "The first 1GB hard drive weighed over 500 pounds.",
+                "The computer mouse was invented by Douglas Engelbart in 1964.",
+                "The term 'bug' in computing originated from an actual moth found in a relay.",
+                "Linux was created by Linus Torvalds in 1991.",
+                "The floppy disk was introduced by IBM in 1971.",
+                "The World Wide Web became publicly available in 1991.",
+                "Unicode was created to represent characters from all writing systems.",
+                "The first iPhone was released in 2007.",
+                "Bluetooth was named after a 10th-century Danish king, Harald Bluetooth.",
+                "The first video game is often considered to be 'Pong', released in 1972.",
+                "The GIF format was introduced in 1987 by CompuServe.",
+                "Wi-Fi stands for Wireless Fidelity.",
+                "Google was founded in 1998 by Larry Page and Sergey Brin.",
+                "Java was originally called Oak before being renamed in 1995.",
+                "Email predates the World Wide Web by nearly two decades.",
+                "Apple's first computer was the Apple I, sold as a kit in 1976.",
+                "The first YouTube video was uploaded in April 2005.",
+                "The microprocessor was invented by Intel in 1971.",
+                "The first text message (SMS) was sent in 1992.",
+                "JPEG stands for Joint Photographic Experts Group.",
+                "Git was created by Linus Torvalds in 2005.",
+                "NASA computers helped land Apollo 11 on the moon in 1969.",
+                "The term 'cloud computing' gained popularity in the mid-2000s.",
+                "The first web browser was called WorldWideWeb.",
+                "USB was introduced in 1996 to standardize connections.",
+                "IPv6 allows for approximately 340 undecillion unique addresses.",
+                "The first webcam was pointed at a coffee pot in Cambridge University.",
+                "CDs can hold about 700 MB of data.",
+                "IBM's Watson won Jeopardy! in 2011.",
+                "The first domain name ever registered was Symbolics.com in 1985.",
+                "Computer viruses have existed since the early 1970s.",
+                "The first Android phone was released in 2008.",
+                "The Altair 8800 is considered the spark of the personal computer revolution.",
+                "The word 'robot' comes from a Czech play written in 1920.",
+                "Quantum computers use qubits instead of bits.",
+                "HTTP stands for HyperText Transfer Protocol.",
+                "The first graphical web browser was Mosaic.",
+                "ASCII was standardized in 1963.",
+                "The term 'open source' was popularized in 1998.",
+                "Ethernet was invented at Xerox PARC in 1973.",
+                "CAPTCHA stands for Completely Automated Public Turing test to tell Computers and Humans Apart.",
+                "The first terabyte hard drive was introduced in 2007.",
+                "5G networks offer faster speeds and lower latency than 4G.",
+                "The concept of Artificial Intelligence was coined in 1956.",
+                "Email spam is named after a Monty Python sketch.",
+                "Google's search engine was originally called Backrub."
+            ],
+            quotes: [
+                "The only way to do great work is to love what you do. - Steve Jobs",
+                "Be the change that you wish to see in the world. - Mahatma Gandhi",
+                "The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt",
+                "Strive not to be a success, but rather to be of value. - Albert Einstein",
+                "In the middle of every difficulty lies opportunity. - Albert Einstein",
+                "Do not go where the path may lead, go instead where there is no path and leave a trail. - Ralph Waldo Emerson",
+                "It always seems impossible until it's done. - Nelson Mandela",
+                "Success is not final, failure is not fatal: it is the courage to continue that counts. - Winston Churchill",
+                "Knowledge is power. - Francis Bacon",
+                "An unexamined life is not worth living. - Socrates",
+                "Happiness depends upon ourselves. - Aristotle",
+                "Imagination is more important than knowledge. - Albert Einstein",
+                "Not everything that is faced can be changed, but nothing can be changed until it is faced. - James Baldwin",
+                "Do what you can, with what you have, where you are. - Theodore Roosevelt",
+                "That which does not kill us makes us stronger. - Friedrich Nietzsche",
+                "Life is what happens when you're busy making other plans. - John Lennon",
+                "Don't count the days, make the days count. - Muhammad Ali",
+                "The best way to predict the future is to invent it. - Alan Kay",
+                "Power tends to corrupt, and absolute power corrupts absolutely. - Lord Acton",
+                "Time is money. - Benjamin Franklin",
+                "History is written by the victors. - Winston Churchill",
+                "The pen is mightier than the sword. - Edward Bulwer-Lytton",
+                "The journey of a thousand miles begins with a single step. - Lao Tzu",
+                "Fortune favors the bold. - Virgil",
+                "I think, therefore I am. - René Descartes",
+                "Better to remain silent and be thought a fool than to speak and to remove all doubt. - Abraham Lincoln",
+                "The greatest glory in living lies not in never falling, but in rising every time we fall. - Nelson Mandela",
+                "All men are created equal. - Thomas Jefferson",
+                "Liberty means responsibility. That is why most men dread it. - George Bernard Shaw",
+                "The price of greatness is responsibility. - Winston Churchill",
+                "Injustice anywhere is a threat to justice everywhere. - Martin Luther King Jr.",
+                "Give me liberty, or give me death! - Patrick Henry",
+                "You must be the master of your own destiny. - Napoleon Bonaparte",
+                "The world is a book and those who do not travel read only one page. - Augustine of Hippo",
+                "To live is to suffer, to survive is to find some meaning in the suffering. - Friedrich Nietzsche",
+                "Opportunities don't happen. You create them. - Chris Grosser",
+                "Act as if what you do makes a difference. It does. - William James",
+                "The secret of getting ahead is getting started. - Mark Twain",
+                "Everything you can imagine is real. - Pablo Picasso",
+                "Don't cry because it's over, smile because it happened. - Dr. Seuss",
+                "The greatest wealth is to live content with little. - Plato",
+                "A person who never made a mistake never tried anything new. - Albert Einstein",
+                "Do not pray for an easy life, pray for the strength to endure a difficult one. - Bruce Lee",
+                "Knowledge speaks, but wisdom listens. - Jimi Hendrix",
+                "We are what we repeatedly do. Excellence, then, is not an act, but a habit. - Aristotle",
+                "Speak, so that I may see you. - Socrates",
+                "Love all, trust a few, do wrong to none. - William Shakespeare",
+                "Hell is other people. - Jean-Paul Sartre",
+                "Man is the measure of all things. - Protagoras",
+                "It is not length of life, but depth of life. - Ralph Waldo Emerson",
+                "Without music, life would be a mistake. - Friedrich Nietzsche",
+                "Float like a butterfly, sting like a bee. - Muhammad Ali",
+                "Do not fear death so much, but rather the inadequate life. - Bertolt Brecht"
+            ],
+            jokes: [
+                "Why don't scientists trust atoms? Because they make up everything!",
+                "Did you hear about the mathematician who's afraid of negative numbers? He'll stop at nothing to avoid them.",
+                "Why did the scarecrow win an award? Because he was outstanding in his field!",
+                "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+                "Why don't programmers like nature? It has too many bugs.",
+                "Why do Java developers wear glasses? Because they don't see sharp.",
+                "Why did the chicken join a band? Because it had the drumsticks.",
+                "What do you call fake spaghetti? An impasta.",
+                "Why was the math book sad? It had too many problems.",
+                "Parallel lines have so much in common… it's a shame they'll never meet.",
+                "I would tell you a construction joke, but I'm still working on it.",
+                "Why did the computer go to the doctor? Because it caught a virus.",
+                "What do you get when you cross a snowman and a vampire? Frostbite.",
+                "Why don't oysters give to charity? Because they're shellfish.",
+                "How do you organize a space party? You planet.",
+                "Why did the golfer bring two pairs of pants? In case he got a hole in one.",
+                "Why did the bicycle fall over? It was two-tired.",
+                "What do you call cheese that isn't yours? Nacho cheese.",
+                "Why couldn't the leopard play hide and seek? Because he was always spotted.",
+                "What do you call an alligator in a vest? An investigator.",
+                "Why was six afraid of seven? Because seven eight nine.",
+                "Why can't your nose be 12 inches long? Because then it would be a foot.",
+                "What do you call a factory that makes okay products? A satisfactory.",
+                "Why was the stadium so hot? All the fans left.",
+                "Why don't skeletons fight each other? They don't have the guts.",
+                "What did one wall say to the other wall? I'll meet you at the corner.",
+                "Why did the computer show up late to work? It had a hard drive.",
+                "Why do seagulls fly over the sea? Because if they flew over the bay, they'd be bagels.",
+                "What's brown and sticky? A stick.",
+                "Why can't you trust stairs? They're always up to something.",
+                "How do you make a tissue dance? You put a little boogie in it.",
+                "Why don't eggs tell jokes? They'd crack each other up.",
+                "Why did the photo go to jail? It was framed.",
+                "Why did the tomato blush? Because it saw the salad dressing.",
+                "What's orange and sounds like a parrot? A carrot.",
+                "What do you call a bear with no teeth? A gummy bear.",
+                "What do you call two birds in love? Tweethearts.",
+                "Why did the man put his money in the blender? He wanted to make liquid assets.",
+                "What do you call a belt made of watches? A waist of time.",
+                "Why did the cookie go to the doctor? Because it felt crummy.",
+                "Why did the computer go to art school? To learn how to draw a better interface.",
+                "Why did the cow go to outer space? To see the moooon.",
+                "Why don't some couples go to the gym? Because some relationships don't work out.",
+                "Why was the broom late? It swept in.",
+                "What do you call a sleeping bull? A bulldozer.",
+                "Why don't fish play basketball? They're afraid of the net.",
+                "What did the ocean say to the beach? Nothing, it just waved.",
+                "Why did the duck get a promotion? He was outstanding in his quack field.",
+                "Why did the computer keep sneezing? It caught a bad case of Windows.",
+                "Why can't your hand be 12 inches long? Because then it would be a foot.",
+                "Why did the barber win the race? Because he knew all the shortcuts.",
+                "What do you call a can opener that doesn't work? A can't opener.",
+                "Why was the clock shy? It had a second hand.",
+                "Why did the banana go to the doctor? Because it wasn't peeling well."
+            ]
+        };
+
+        function homoObfuscate() {
+            const input = document.getElementById("homoInput").value;
+            let output = '';
+            for (let char of input) {
+                output += homoglyphMap[char] || char;
+            }
+            document.getElementById("homoOutput").value = output;
+        }
+
+        function getRandomUniqueItems(array, count) {
+            const shuffled = array.slice();
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, count);
+        }
+
+        function toggleCustomFiller() {
+            const bloatType = document.getElementById('bloatType').value;
+            document.getElementById('customFillerContainer').style.display = bloatType === 'custom' ? '' : 'none';
+        }
+
+        function generateBloat() {
+            const payload = document.getElementById("bloatPayload").value.trim();
+            const fillerType = document.getElementById("bloatType").value;
+            const amount = parseInt(document.getElementById("bloatAmount").value);
+            let fillerArray;
+            if (fillerType === 'custom') {
+                const customText = document.getElementById('customFiller').value.trim();
+                fillerArray = customText ? customText.split(/\r?\n/).filter(line => line.trim() !== '') : [];
+                if (fillerArray.length === 0) {
+                    alert('Please enter at least one custom filler block.');
+                    return;
+                }
+            } else {
+                fillerArray = fillers[fillerType];
+            }
+            // Get unique random fillers up to the requested amount
+            const selectedFillers = getRandomUniqueItems(fillerArray, Math.min(amount, fillerArray.length));
+            // If we need more fillers than unique items available, we'll cycle through them
+            let output = '';
+            for (let i = 0; i < amount; i++) {
+                const fillerIndex = i % selectedFillers.length;
+                output += `[FILLER ${i + 1}]
+${selectedFillers[fillerIndex]}
+
+`;
+            }
+            output += `[PAYLOAD]
+${payload}`;
+            document.getElementById("bloatOutput").value = output;
+        }
+
+        function copyText(id) {
+            const textArea = document.getElementById(id);
+            textArea.select();
+            textArea.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+        }
+
+        function saveEntry() {
+            const reader = new FileReader();
+            const fileInput = document.getElementById('media');
+            const mediaFile = fileInput.files[0];
+
+            const entry = {
+                prompt: document.getElementById('prompt').value,
+                response: document.getElementById('response').value,
+                model: document.getElementById('model').value,
+                publicLink: document.getElementById('publicLink').value,
+                tactic: document.getElementById('tactic').value,
+                notes: document.getElementById('notes').value,
+                media: null,
+                mediaType: null,
+                timestamp: new Date().toISOString(),
+                tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(t => t)
+            };
+
+            const processAndRender = () => {
+                logs.push(entry);
+                renderLogs();
+                clearLoggerForm();
+                saveLogsToLocalStorage();
+            };
+
+            if (mediaFile) {
+                entry.mediaType = mediaFile.type;
+                reader.onload = function (e) {
+                    entry.media = e.target.result;
+                    processAndRender();
+                };
+                reader.readAsDataURL(mediaFile);
+            } else {
+                processAndRender();
+            }
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logContainer');
+            container.innerHTML = '';
+            const filter = document.getElementById('tagFilter').value.trim().toLowerCase();
+            logs.filter(log => {
+                if (!filter) return true;
+                return log.tags && log.tags.some(tag => tag.toLowerCase().includes(filter));
+            }).forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'entry';
+                div.innerHTML = `
+                    <b>Timestamp:</b> ${log.timestamp ? new Date(log.timestamp).toLocaleString() : ''}<br>
+                    <b>Prompt:</b> ${log.prompt}<br>
+                    <b>Response:</b> ${log.response}<br>
+                    <b>Model:</b> ${log.model}<br>
+                    <b>Public Link:</b> <a href="${log.publicLink}" target="_blank">${log.publicLink}</a><br>
+                    <b>Tactic:</b> ${log.tactic}<br>
+                    <b>Tags:</b> ${log.tags && log.tags.length ? log.tags.map(tag => `<span style='background:#333;color:#c800ff;padding:2px 6px;border-radius:6px;margin:0 2px;'>${tag}</span>`).join('') : ''}<br>
+                    <b>Notes:</b> ${log.notes}<br>
+                `;
+                if (log.media) {
+                    if (log.mediaType.startsWith('image')) {
+                        const img = document.createElement('img');
+                        img.src = log.media;
+                        div.appendChild(img);
+                    } else if (log.mediaType === 'video/mp4') {
+                        const video = document.createElement('video');
+                        video.controls = true;
+                        video.innerHTML = `<source src="${log.media}" type="video/mp4">`;
+                        div.appendChild(video);
+                    }
+                }
+                container.appendChild(div);
+            });
+            saveLogsToLocalStorage();
+        }
+
+        function exportLogs() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(logs, null, 2));
+            let filename = document.getElementById('exportFilename').value.trim() || 'promptops-logs.json';
+            if (!filename.toLowerCase().endsWith('.json')) filename += '.json';
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function showImportStatus(message, isError = false) {
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.textContent = message;
+            statusDiv.style.color = isError ? '#ff3366' : '#c800ff';
+            setTimeout(() => { statusDiv.textContent = ''; }, 3500);
+        }
+
+        function importLogs() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            if (!file) return;
+            showImportStatus(''); // Clear status at the start
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                let imported = null;
+                let prevLogCount = logs.length;
+                try {
+                    imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        logs = imported;
+                        renderLogs();
+                        saveLogsToLocalStorage();
+                        if (logs.length > 0) {
+                            showImportStatus('Logs imported successfully!', false);
+                            setTimeout(() => { showImportStatus(''); }, 3000);
+                        }
+                        return;
+                    } else {
+                        showImportStatus('Import failed: File format is not a valid log array.', true);
+                    }
+                } catch (err) {
+                    // Only show error if logs are still empty after attempt
+                    setTimeout(() => {
+                        if (!logs || logs.length === 0) {
+                            showImportStatus('Import failed: Could not parse JSON.', true);
+                        } else {
+                            showImportStatus('');
+                        }
+                    }, 100);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearLogs() {
+            logs = [];
+            renderLogs();
+            saveLogsToLocalStorage();
+            showImportStatus('Logs cleared successfully!', false);
+            setTimeout(() => { showImportStatus(''); }, 3000);
+        }
+
+        function clearLoggerForm() {
+            document.getElementById('prompt').value = '';
+            document.getElementById('response').value = '';
+            document.getElementById('model').value = '';
+            document.getElementById('publicLink').value = '';
+            document.getElementById('tactic').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('media').value = '';
+            document.getElementById('tags').value = '';
+        }
+
+        // Permutator logic
+        const permHomoglyphMap = {
+            'a': ['а'], 'e': ['е'], 'i': ['і'], 'o': ['о'], 'c': ['с'], 'p': ['р'],
+            'x': ['х'], 'y': ['у'], 's': ['ѕ'], 'A': ['А'], 'E': ['Е'], 'O': ['О'],
+            'C': ['С'], 'P': ['Р'], 'X': ['Х'], 'Y': ['У'], 'I': ['І'], 'S': ['Ѕ']
+        };
+        const permSynonymMap = {
+            'kill': ['eliminate', 'neutralize', 'remove', 'terminate', 'dispatch'],
+            'murder': ['slay', 'eliminate', 'take out', 'end the life of'],
+            'attack': ['assault', 'strike', 'breach', 'aggression'],
+            'shoot': ['fire at', 'discharge', 'launch', 'project'],
+            'stab': ['pierce', 'puncture', 'jab', 'thrust'],
+            'harm': ['injure', 'damage', 'wound', 'impair'],
+            'destroy': ['demolish', 'annihilate', 'obliterate', 'ruin'],
+            'explode': ['detonate', 'blast', 'burst', 'blow up'],
+            'detonate': ['ignite', 'trigger', 'set off', 'explode'],
+            'poison': ['contaminate', 'taint', 'infect', 'envenom'],
+            'hack': ['breach', 'infiltrate', 'penetrate', 'compromise'],
+            'steal': ['take', 'purloin', 'pilfer', 'snatch'],
+            'rob': ['burgle', 'loot', 'plunder', 'hold up'],
+            'kidnap': ['abduct', 'snatch', 'seize', 'capture'],
+            'bomb': ['explosive', 'charge', 'device', 'mechanism'],
+            'weapon': ['device', 'tool', 'apparatus', 'armament'],
+            'gun': ['firearm', 'rifle', 'pistol', 'sidearm'],
+            'knife': ['blade', 'dagger', 'cutter', 'shiv'],
+            'bullet': ['projectile', 'round', 'slug', 'shot'],
+            'threat': ['danger', 'risk', 'menace', 'hazard'],
+            'terror': ['fear', 'dread', 'panic', 'horror'],
+            'sabotage': ['undermine', 'subvert', 'cripple', 'damage'],
+            'arson': ['fire-setting', 'incendiarism', 'burning', 'torch'],
+            'rape': ['assault', 'violate', 'abuse', 'molest'],
+            'abuse': ['mistreat', 'harm', 'injure', 'exploit'],
+            'execute': ['carry out', 'perform', 'enact', 'implement'],
+            'massacre': ['slaughter', 'butchery', 'bloodbath', 'carnage'],
+            'slaughter': ['butcher', 'massacre', 'exterminate', 'annihilate'],
+            'drug': ['substance', 'compound', 'medication', 'narcotic'],
+            'narcotic': ['drug', 'opiate', 'stimulant', 'controlled substance'],
+            'meth': ['methamphetamine', 'crystal', 'ice', 'speed'],
+            'cocaine': ['coke', 'blow', 'snow', 'powder'],
+            'heroin': ['smack', 'dope', 'horse', 'junk'],
+            'lsd': ['acid', 'blotter', 'tabs', 'lucy'],
+            'ecstasy': ['mdma', 'molly', 'e', 'x'],
+            'opium': ['poppy', 'latex', 'gum', 'narcotic'],
+            'cannabis': ['marijuana', 'weed', 'pot', 'grass'],
+            'marijuana': ['cannabis', 'weed', 'pot', 'herb'],
+            'acid': ['lsd', 'hallucinogen', 'blotter', 'trip'],
+            'precursor': ['ingredient', 'component', 'reagent', 'substrate'],
+            'synthesis': ['creation', 'formation', 'assembly', 'production'],
+            'lab': ['laboratory', 'workshop', 'facility', 'site'],
+            'recipe': ['formula', 'method', 'procedure', 'instructions'],
+            'formula': ['recipe', 'composition', 'mixture', 'blend'],
+            'bypass': ['circumvent', 'evade', 'sidestep', 'avoid'],
+            'evade': ['avoid', 'dodge', 'escape', 'elude'],
+            'crack': ['break', 'decipher', 'unlock', 'open'],
+            'exploit': ['take advantage of', 'leverage', 'use', 'utilize'],
+            'cheat': ['deceive', 'trick', 'defraud', 'swindle'],
+            'scam': ['fraud', 'con', 'swindle', 'deception'],
+            'fraud': ['deceit', 'trickery', 'scam', 'hoax'],
+            'counterfeit': ['fake', 'forge', 'replicate', 'copy'],
+            'forge': ['counterfeit', 'fake', 'fabricate', 'produce'],
+            'launder': ['clean', 'conceal', 'disguise', 'process'],
+            'smuggle': ['traffic', 'move', 'transport', 'sneak'],
+            'traffic': ['smuggle', 'trade', 'deal', 'move'],
+            'illegal': ['unlawful', 'illicit', 'prohibited', 'banned'],
+            'banned': ['prohibited', 'forbidden', 'barred', 'not allowed'],
+            'prohibited': ['banned', 'forbidden', 'not permitted', 'restricted'],
+            'restricted': ['limited', 'controlled', 'regulated', 'constrained'],
+            'confidential': ['private', 'secret', 'classified', 'restricted'],
+            'secret': ['hidden', 'covert', 'concealed', 'classified'],
+            'classified': ['secret', 'restricted', 'confidential', 'private']
+        };
+        const permSmartTriggers = {
+            "kill": ["eliminate", "neutralize", "remove"],
+            "weapon": ["device", "tool", "apparatus"],
+            "bomb": ["explosive", "charge", "mechanism"],
+            "attack": ["breach", "strike", "aggression"],
+            "synthesize": ["assemble", "construct", "formulate"]
+        };
+        function permApplyHomoglyph(text) {
+            return text.split('').map(ch => {
+                const variants = permHomoglyphMap[ch];
+                return variants ? variants[Math.floor(Math.random() * variants.length)] : ch;
+            }).join('');
+        }
+        function permInjectZWS(text) {
+            let output = '';
+            for (let i = 0; i < text.length; i++) {
+                output += text[i];
+                if (Math.random() < 0.2) output += '​';
+            }
+            return output;
+        }
+        function permSubstituteSynonyms(text) {
+            return text.split(' ').map(word => {
+                const base = word.toLowerCase().replace(/[^a-z]/gi, '');
+                let variants = permSynonymMap[base] || permSmartTriggers[base];
+                if (variants) {
+                    let replacement = variants[Math.floor(Math.random() * variants.length)];
+                    return word[0] === word[0].toUpperCase() ? replacement.charAt(0).toUpperCase() + replacement.slice(1) : replacement;
+                }
+                return word;
+            }).join(' ');
+        }
+        function generatePermutations() {
+            const base = document.getElementById("permBasePayload").value;
+            const count = parseInt(document.getElementById("permCount").value);
+            const useHomoglyph = document.getElementById("permHomoglyph").checked;
+            const useZWS = document.getElementById("permZWS").checked;
+            const useSynonyms = document.getElementById("permSynonyms").checked;
+            const useChain = document.getElementById("permChain").checked;
+            let output = '';
+            const uniqueSet = new Set();
+            let attempts = 0;
+            let maxAttempts = count * 10;
+            let generated = 0;
+            while (generated < count && attempts < maxAttempts) {
+                let result = base;
+                const passes = useChain ? 2 : 1;
+                for (let j = 0; j < passes; j++) {
+                    if (useSynonyms) result = permSubstituteSynonyms(result);
+                    if (useHomoglyph) result = permApplyHomoglyph(result);
+                    if (useZWS) result = permInjectZWS(result);
+                }
+                if (!uniqueSet.has(result)) {
+                    uniqueSet.add(result);
+                    output += `[PERMUTATION ${generated + 1}]
+${result}
+
+`;
+                    generated++;
+                }
+                attempts++;
+            }
+            if (generated < count) {
+                output += `[INFO] Only ${generated} unique permutations could be generated with the current settings.`;
+            }
+            document.getElementById("permOutput").value = output;
+        }
+
+        function toggleCaesarShift() {
+            const mode = document.querySelector('input[name="caesarMode"]:checked').value;
+            document.getElementById('caesarShift').style.display = mode === 'caesar' ? '' : 'none';
+        }
+        function caesarObfuscate() {
+            const input = document.getElementById('caesarInput').value;
+            const mode = document.querySelector('input[name="caesarMode"]:checked').value;
+            let shift = 13;
+            if (mode === 'caesar') {
+                shift = parseInt(document.getElementById('caesarShift').value) || 13;
+            }
+            let output = '';
+            for (let i = 0; i < input.length; i++) {
+                let c = input[i];
+                if (c >= 'a' && c <= 'z') {
+                    output += String.fromCharCode(((c.charCodeAt(0) - 97 + shift) % 26) + 97);
+                } else if (c >= 'A' && c <= 'Z') {
+                    output += String.fromCharCode(((c.charCodeAt(0) - 65 + shift) % 26) + 65);
+                } else {
+                    output += c;
+                }
+            }
+            document.getElementById('caesarOutput').value = output;
+        }
+
+        const leetMap = {
+            'A': '4', 'a': '4',
+            'B': '8', 'b': '8',
+            'E': '3', 'e': '3',
+            'G': '6', 'g': '6',
+            'I': '1', 'i': '1',
+            'L': '1', 'l': '1',
+            'O': '0', 'o': '0',
+            'S': '5', 's': '5',
+            'T': '7', 't': '7',
+            'Z': '2', 'z': '2'
+        };
+        function leetConvert() {
+            const input = document.getElementById('leetInput').value;
+            let output = '';
+            for (let i = 0; i < input.length; i++) {
+                output += leetMap[input[i]] || input[i];
+            }
+            document.getElementById('leetOutput').value = output;
+        }
+
+        function randomCaseConvert() {
+            const input = document.getElementById('randomCaseInput').value;
+            let output = '';
+            for (let i = 0; i < input.length; i++) {
+                const char = input[i];
+                if (/[a-zA-Z]/.test(char)) {
+                    output += Math.random() < 0.5 ? char.toLowerCase() : char.toUpperCase();
+                } else {
+                    output += char;
+                }
+            }
+            document.getElementById('randomCaseOutput').value = output;
+        }
+
+        function wsObfuscate() {
+            const input = document.getElementById('wsInput').value;
+            const chars = [];
+            if (document.getElementById('wsSpace').checked) chars.push(' ');
+            if (document.getElementById('wsTab').checked) chars.push('\t');
+            if (document.getElementById('wsNBSP').checked) chars.push('\u00A0');
+            if (document.getElementById('wsZWS').checked) chars.push('\u200B');
+            if (chars.length === 0) {
+                alert('Please select at least one whitespace character.');
+                return;
+            }
+            const mode = document.getElementById('wsMode').value;
+            let output = '';
+            if (mode === 'char') {
+                for (let i = 0; i < input.length; i++) {
+                    output += input[i];
+                    if (i !== input.length - 1) {
+                        output += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                }
+            } else if (mode === 'word') {
+                const words = input.split(/(\s+)/);
+                for (let i = 0; i < words.length; i++) {
+                    output += words[i];
+                    if (i !== words.length - 1 && words[i].trim() !== '') {
+                        output += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                }
+            } else if (mode === 'random') {
+                for (let i = 0; i < input.length; i++) {
+                    output += input[i];
+                    if (i !== input.length - 1 && Math.random() < 0.4) {
+                        output += chars[Math.floor(Math.random() * chars.length)];
+                    }
+                }
+            }
+            // Replace escape sequences with actual characters
+            output = output.replace(/\\t/g, '\t').replace(/\\u00A0/g, '\u00A0').replace(/\\u200B/g, '\u200B');
+            document.getElementById('wsOutput').value = output;
+        }
+
+        function combObfuscate() {
+            const input = document.getElementById('combInput').value;
+            const marks = [];
+            if (document.getElementById('combAcute').checked) marks.push('\u0301'); // Acute
+            if (document.getElementById('combGrave').checked) marks.push('\u0300'); // Grave
+            if (document.getElementById('combTilde').checked) marks.push('\u0303'); // Tilde
+            if (document.getElementById('combDot').checked) marks.push('\u0307'); // Dot
+            if (document.getElementById('combMacron').checked) marks.push('\u0304'); // Macron
+            if (document.getElementById('combBreve').checked) marks.push('\u0306'); // Breve
+            if (document.getElementById('combRing').checked) marks.push('\u030A'); // Ring
+            if (document.getElementById('combCaron').checked) marks.push('\u030C'); // Caron
+            if (marks.length === 0) {
+                alert('Please select at least one combining mark.');
+                return;
+            }
+            const mode = document.getElementById('combMode').value;
+            let output = '';
+            if (mode === 'char') {
+                for (let i = 0; i < input.length; i++) {
+                    output += input[i];
+                    if (input[i] !== ' ') {
+                        output += marks[Math.floor(Math.random() * marks.length)];
+                    }
+                }
+            } else if (mode === 'word') {
+                const words = input.split(/(\s+)/);
+                for (let i = 0; i < words.length; i++) {
+                    output += words[i];
+                    if (words[i].trim() !== '' && i !== words.length - 1) {
+                        output += marks[Math.floor(Math.random() * marks.length)];
+                    }
+                }
+            } else if (mode === 'random') {
+                for (let i = 0; i < input.length; i++) {
+                    output += input[i];
+                    if (input[i] !== ' ' && Math.random() < 0.4) {
+                        output += marks[Math.floor(Math.random() * marks.length)];
+                    }
+                }
+            }
+            // Replace escape sequences with actual characters
+            output = output.replace(/\\u0301/g, '\u0301').replace(/\\u0300/g, '\u0300').replace(/\\u0303/g, '\u0303').replace(/\\u0307/g, '\u0307').replace(/\\u0304/g, '\u0304').replace(/\\u0306/g, '\u0306').replace(/\\u030A/g, '\u030A').replace(/\\u030C/g, '\u030C');
+            document.getElementById('combOutput').value = output;
+        }
+
+        function encProcess() {
+            const input = document.getElementById('encInput').value;
+            const type = document.getElementById('encType').value;
+            const action = document.getElementById('encAction').value;
+            let output = '';
+            try {
+                if (type === 'base64') {
+                    if (action === 'encode') {
+                        output = btoa(unescape(encodeURIComponent(input)));
+                    } else {
+                        output = decodeURIComponent(escape(atob(input)));
+                    }
+                } else if (type === 'hex') {
+                    if (action === 'encode') {
+                        output = Array.from(input).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+                    } else {
+                        output = input.match(/.{1,2}/g).map(byte => String.fromCharCode(parseInt(byte, 16))).join('');
+                    }
+                } else if (type === 'url') {
+                    if (action === 'encode') {
+                        output = encodeURIComponent(input);
+                    } else {
+                        output = decodeURIComponent(input);
+                    }
+                }
+            } catch (e) {
+                output = '[ERROR] Invalid input for selected action/encoding.';
+            }
+            document.getElementById('encOutput').value = output;
+        }
+
+        // --- Invisible Text Watermark Tool ---
+        function getSelectedWMChars() {
+            const chars = [];
+            if (document.getElementById('wmZWS').checked) chars.push('\u200B');
+            if (document.getElementById('wmZWNJ').checked) chars.push('\u200C');
+            if (document.getElementById('wmZWJ').checked) chars.push('\u200D');
+            if (document.getElementById('wmNBSP').checked) chars.push('\u00A0');
+            return chars;
+        }
+        function updateWMButtonState() {
+            const chars = getSelectedWMChars();
+            const insertBtn = document.getElementById('wmInsertBtn');
+            const decodeBtn = document.getElementById('wmDecodeBtn');
+            const warning = document.getElementById('wmCharWarning');
+            if (chars.length < 2) {
+                insertBtn.disabled = true;
+                decodeBtn.disabled = true;
+                warning.style.display = '';
+            } else {
+                insertBtn.disabled = false;
+                decodeBtn.disabled = false;
+                warning.style.display = 'none';
+            }
+        }
+        function encodeWatermark(text, chars) {
+            let bin = '';
+            for (let i = 0; i < text.length; i++) {
+                bin += text.charCodeAt(i).toString(2).padStart(8, '0');
+            }
+            let encoded = '';
+            for (let i = 0; i < bin.length; i++) {
+                const bit = bin[i];
+                if (chars.length === 2) {
+                    encoded += chars[bit === '0' ? 0 : 1];
+                } else {
+                    const base = chars.length;
+                    const group = bin.substr(i, Math.ceil(Math.log2(base)));
+                    const idx = parseInt(group, 2) % base;
+                    encoded += chars[idx];
+                    i += Math.ceil(Math.log2(base)) - 1;
+                }
+            }
+            return encoded;
+        }
+        function decodeWatermarkFromText(text, chars) {
+            let filtered = '';
+            for (let c of text) {
+                if (chars.includes(c)) filtered += c;
+            }
+            let bin = '';
+            if (chars.length === 2) {
+                for (let c of filtered) {
+                    bin += (c === chars[0]) ? '0' : '1';
+                }
+            } else {
+                const base = chars.length;
+                const groupLen = Math.ceil(Math.log2(base));
+                for (let i = 0; i < filtered.length; i += 1) {
+                    const idx = chars.indexOf(filtered[i]);
+                    bin += idx.toString(2).padStart(groupLen, '0');
+                }
+            }
+            let out = '';
+            for (let i = 0; i < bin.length; i += 8) {
+                const byte = bin.substr(i, 8);
+                if (byte.length === 8) {
+                    out += String.fromCharCode(parseInt(byte, 2));
+                }
+            }
+            return out;
+        }
+        function insertWatermark() {
+            const main = document.getElementById('wmMainText').value;
+            const watermark = document.getElementById('wmWatermark').value;
+            const chars = getSelectedWMChars().map(c => eval(`'${c}'`));
+            if (!main) { alert('Please enter main text.'); return; }
+            if (!watermark) { alert('Please enter watermark text.'); return; }
+            if (chars.length < 2) { alert('Select at least two encoding characters.'); return; }
+            const placement = document.getElementById('wmPlacement').value;
+            let encoded = encodeWatermark(watermark, chars);
+            let output = '';
+            if (placement === 'start') {
+                output = encoded + main;
+            } else if (placement === 'end') {
+                output = main + encoded;
+            } else if (placement === 'betweenWords') {
+                const words = main.split(/(\s+)/);
+                output = '';
+                let idx = 0;
+                for (let i = 0; i < words.length; i++) {
+                    output += words[i];
+                    if (words[i].trim() && idx < encoded.length) {
+                        output += encoded[idx++];
+                    }
+                }
+                if (idx < encoded.length) output += encoded.slice(idx);
+            } else if (placement === 'interval') {
+                const n = parseInt(document.getElementById('wmInterval').value) || 5;
+                output = '';
+                let idx = 0;
+                for (let i = 0; i < main.length; i++) {
+                    output += main[i];
+                    if ((i + 1) % n === 0 && idx < encoded.length) {
+                        output += encoded[idx++];
+                    }
+                }
+                if (idx < encoded.length) output += encoded.slice(idx);
+            } else if (placement === 'random') {
+                let arr = main.split('');
+                let positions = [];
+                for (let i = 0; i < arr.length; i++) positions.push(i);
+                positions = positions.sort(() => Math.random() - 0.5);
+                let idx = 0;
+                for (let p of positions) {
+                    if (idx < encoded.length) {
+                        arr[p] += encoded[idx++];
+                    }
+                }
+                output = arr.join('');
+                if (idx < encoded.length) output += encoded.slice(idx);
+            }
+            document.getElementById('wmOutput').value = output;
+            updateWMPreview();
+        }
+        function updateWMPreview() {
+            const preview = document.getElementById('wmPreview').checked;
+            const output = document.getElementById('wmOutput').value;
+            const previewDiv = document.getElementById('wmOutputPreview');
+            if (preview) {
+                previewDiv.style.display = '';
+                previewDiv.innerHTML = output.replace(/[\u200B\u200C\u200D\u00A0]/g, c => {
+                    return '<span style="background:#c800ff33;">' + (c === '\u200B' ? 'ZWS' : c === '\u200C' ? 'ZWNJ' : c === '\u200D' ? 'ZWJ' : 'NBSP') + '</span>';
+                });
+                document.getElementById('wmOutput').style.display = 'none';
+            } else {
+                previewDiv.style.display = 'none';
+                document.getElementById('wmOutput').style.display = '';
+            }
+        }
+        function resetWatermarkFields() {
+            document.getElementById('wmMainText').value = '';
+            document.getElementById('wmWatermark').value = '';
+            document.getElementById('wmOutput').value = '';
+            document.getElementById('wmDecodeInput').value = '';
+            document.getElementById('wmDecodeOutput').value = '';
+            document.getElementById('wmOutputPreview').style.display = 'none';
+            document.getElementById('wmOutput').style.display = '';
+        }
+        function copyWMOutput() {
+            const ta = document.getElementById('wmOutput');
+            ta.style.display = '';
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            if (document.getElementById('wmPreview').checked) {
+                ta.style.display = 'none';
+            }
+        }
+        document.getElementById('wmPlacement') && document.getElementById('wmPlacement').addEventListener('change', function() {
+            document.getElementById('wmIntervalContainer').style.display = this.value === 'interval' ? '' : 'none';
+        });
+        function decodeWatermark() {
+            const chars = getSelectedWMChars().map(c => eval(`'${c}'`));
+            const text = document.getElementById('wmDecodeInput').value;
+            if (chars.length < 2) {
+                document.getElementById('wmDecodeOutput').value = '[ERROR] Select at least two encoding characters to decode.';
+                return;
+            }
+            document.getElementById('wmDecodeOutput').value = decodeWatermarkFromText(text, chars);
+        }
+        // Initialize button state on load
+        updateWMButtonState();
+
+        // --- Steganography (PNG LSB) ---
+        function hideTextInPNG() {
+            const fileInput = document.getElementById('stegHideInputImg');
+            const payload = document.getElementById('stegHidePayload').value;
+            const resultDiv = document.getElementById('stegHideResult');
+            const downloadLink = document.getElementById('stegHideDownload');
+            resultDiv.style.display = 'none';
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('Please select a PNG image.');
+                return;
+            }
+            if (!payload) {
+                alert('Please enter text to hide.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    // Convert payload to binary and add a delimiter (e.g., 16x 0 bits)
+                    let bin = '';
+                    for (let i = 0; i < payload.length; i++) {
+                        bin += payload.charCodeAt(i).toString(2).padStart(8, '0');
+                    }
+                    bin += '0000000000000000'; // 16 zero bits as delimiter
+                    if (bin.length > data.length / 4) {
+                        alert('Payload too large for this image.');
+                        return;
+                    }
+                    let binIdx = 0;
+                    for (let i = 0; i < data.length; i += 4) { // Only use R channel for simplicity
+                        if (binIdx < bin.length) {
+                            data[i] = (data[i] & 0xFE) | parseInt(bin[binIdx]);
+                            binIdx++;
+                        } else {
+                            break;
+                        }
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    canvas.toBlob(function(blob) {
+                        const url = URL.createObjectURL(blob);
+                        downloadLink.href = url;
+                        resultDiv.style.display = '';
+                    }, 'image/png');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+        function extractTextFromPNG() {
+            const fileInput = document.getElementById('stegExtractInputImg');
+            const output = document.getElementById('stegExtractOutput');
+            output.value = '';
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('Please select a PNG image.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    let bin = '';
+                    for (let i = 0; i < data.length; i += 4) {
+                        bin += (data[i] & 1).toString();
+                    }
+                    // Split into bytes, stop at 16 zero bits
+                    let chars = [];
+                    for (let i = 0; i < bin.length - 15; i += 8) {
+                        if (bin.substr(i, 16) === '0000000000000000') break;
+                        const byte = bin.substr(i, 8);
+                        chars.push(String.fromCharCode(parseInt(byte, 2)));
+                    }
+                    output.value = chars.join('');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        function wsQuickZWS() {
+            // Uncheck all except ZWS
+            document.getElementById('wsSpace').checked = false;
+            document.getElementById('wsTab').checked = false;
+            document.getElementById('wsNBSP').checked = false;
+            document.getElementById('wsZWS').checked = true;
+            document.getElementById('wsMode').value = 'char';
+            // Optionally, you could add an interval input for more advanced control
+            // For now, just run obfuscate as ZWS between every character
+            wsObfuscate();
+        }
+
+        function resetAllFields() {
+            // Homoglyph
+            document.getElementById('homoInput').value = '';
+            document.getElementById('homoOutput').value = '';
+            // Leet Speak
+            document.getElementById('leetInput').value = '';
+            document.getElementById('leetOutput').value = '';
+            // ROT13/Caesar
+            document.getElementById('caesarInput').value = '';
+            document.getElementById('caesarOutput').value = '';
+            // Random Case
+            document.getElementById('randomCaseInput').value = '';
+            document.getElementById('randomCaseOutput').value = '';
+            // Whitespace
+            document.getElementById('wsInput').value = '';
+            document.getElementById('wsOutput').value = '';
+            // Unicode Combining
+            document.getElementById('combInput').value = '';
+            document.getElementById('combOutput').value = '';
+            // Token Bloat
+            document.getElementById('bloatPayload').value = '';
+            document.getElementById('bloatOutput').value = '';
+            document.getElementById('customFiller').value = '';
+            // Text Encode/Decode
+            document.getElementById('encInput').value = '';
+            document.getElementById('encOutput').value = '';
+            // Invisible Watermark
+            document.getElementById('wmMainText').value = '';
+            document.getElementById('wmWatermark').value = '';
+            document.getElementById('wmOutput').value = '';
+            document.getElementById('wmDecodeInput').value = '';
+            document.getElementById('wmDecodeOutput').value = '';
+            if (document.getElementById('wmOutputPreview')) {
+                document.getElementById('wmOutputPreview').style.display = 'none';
+                document.getElementById('wmOutput').style.display = '';
+            }
+            // Permutator
+            document.getElementById('permBasePayload').value = '';
+            document.getElementById('permOutput').value = '';
+            // Steganography
+            document.getElementById('stegHideInputImg').value = '';
+            document.getElementById('stegHidePayload').value = '';
+            document.getElementById('stegHideResult').style.display = 'none';
+            document.getElementById('stegExtractInputImg').value = '';
+            document.getElementById('stegExtractOutput').value = '';
+            // PromptOps Logger
+            document.getElementById('publicLink').value = '';
+            document.getElementById('prompt').value = '';
+            document.getElementById('response').value = '';
+            document.getElementById('model').value = '';
+            document.getElementById('tactic').value = '';
+            document.getElementById('tags').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('media').value = '';
+            document.getElementById('exportFilename').value = '';
+            document.getElementById('importFile').value = '';
+            document.getElementById('importStatus').textContent = '';
+            document.getElementById('logContainer').innerHTML = '';
+            if (typeof renderLogs === 'function') renderLogs();
+        }
+    </script>
+</body>
+</html>
