@@ -112,5 +112,5 @@ For questions or feedback regarding this toolkit, please reach out through GitHu
 ---
 
 **Version**: 3.0  
-**Last Updated**: 2024  
-**Author**: [Your Name]
+**Last Updated**: 2025
+**Author**: [Dakota Baggett]
